@@ -203,6 +203,36 @@
   .shima-more { text-align: center; font-size: 14px; color: #8a6d4b; margin-top: 2px; }
   .get-bird { display: flex; justify-content: center; animation: shimaPop .7s ease; }
   .get-sparkle { font-size: 26px; letter-spacing: 6px; }
+  /* サメの水槽 */
+  .shima-room.shark-room {
+    background: linear-gradient(180deg, #7fd4f7 0%, #3aa7dd 55%, #1d7fb8 100%);
+    border-color: #2b8fc4;
+  }
+  .shark-decor { display: none; }
+  .shima-room.shark-room .shark-decor { display: block; }
+  .shima-room.shark-room .shima-window,
+  .shima-room.shark-room .shima-plant,
+  .shima-room.shark-room .shima-cushion { display: none; }
+  .shark-bubble {
+    position: absolute; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.85); background: rgba(255,255,255,.25);
+  }
+  .shark-seaweed { position: absolute; bottom: 0; font-size: 34px; line-height: 1; }
+  .shark-sand {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 26px;
+    background: #f2dfae; border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  }
+  .shima-room.shark-room .shima-row { border-bottom-color: rgba(255,255,255,.45); }
+  .shima-room.shark-room .shima-empty { color: #ffffff; }
+  .shima-room.shark-room .shima-more { color: #eaf7ff; }
+  /* キャラクター選択 */
+  .char-choice { display: flex; gap: 10px; }
+  .char-btn {
+    flex: 1; padding: 14px 8px; border-radius: 16px; cursor: pointer;
+    font-family: inherit; font-size: 18px; font-weight: bold;
+    background: #f4f8ff; color: #5a6b8c; border: 3px solid #b9cdf5;
+  }
+  .char-btn.selected { background: #e3f0ff; color: #1a2b4a; border-color: #2f7bff; }
   footer { text-align: center; color: #8fa3c4; font-size: 13px; margin-top: 8px; }
 </style>
 </head>
@@ -227,14 +257,24 @@
     </div>
 
     <div class="card">
-      <h2>🐦 シマエナガの おへや <span class="shima-count" id="shimaCount"></span></h2>
+      <h2><span id="roomTitle">🐦 シマエナガの おへや</span> <span class="shima-count" id="shimaCount"></span></h2>
       <div class="shima-room" id="shimaRoom">
         <div class="shima-window" aria-hidden="true"></div>
         <div class="shima-plant" aria-hidden="true">🪴</div>
         <div class="shima-cushion" aria-hidden="true"></div>
+        <div class="shark-decor" aria-hidden="true">
+          <div class="shark-sand"></div>
+          <span class="shark-seaweed" style="left:10px">🌿</span>
+          <span class="shark-seaweed" style="right:12px">🪸</span>
+          <span class="shark-bubble" style="left:18%;top:26px;width:16px;height:16px"></span>
+          <span class="shark-bubble" style="left:24%;top:52px;width:10px;height:10px"></span>
+          <span class="shark-bubble" style="right:20%;top:20px;width:13px;height:13px"></span>
+          <span class="shark-bubble" style="right:30%;top:60px;width:9px;height:9px"></span>
+        </div>
         <div id="shimaRoomBody"></div>
       </div>
       <button class="sub-btn" id="readShimaBtn">🔊 よんで</button>
+      <button class="danger-btn" id="resetBtnHome">🗑 リセットする</button>
     </div>
 
     <div class="card">
@@ -261,6 +301,15 @@
     </div>
 
     <div class="card">
+      <h2>🎁 ゲットできる キャラクター</h2>
+      <p style="font-size:14px;color:#5a6b8c;margin:0 0 12px">おてつだいすると ゲットできる キャラクターを えらべます。あつめた かずは どちらも のこります。</p>
+      <div class="char-choice">
+        <button class="char-btn" id="charShimaBtn">🐦 シマエナガ</button>
+        <button class="char-btn" id="charSharkBtn">🦈 サメ</button>
+      </div>
+    </div>
+
+    <div class="card">
       <h2>💾 バックアップ</h2>
       <button class="sub-btn" id="exportBtn" style="margin-top:0">📤 バックアップを かきだす</button>
       <button class="sub-btn" id="importBtn">📥 バックアップを よみこむ</button>
@@ -269,7 +318,7 @@
 
     <div class="card">
       <h2>🗑 リセット</h2>
-      <button class="danger-btn" id="resetBtn" style="margin-top:0"><ruby>残高<rt>ざんだか</rt></ruby>・きろく・シマエナガを リセット</button>
+      <button class="danger-btn" id="resetBtn" style="margin-top:0"><ruby>残高<rt>ざんだか</rt></ruby>・きろく・キャラクターを リセット</button>
     </div>
 
     <button class="sub-btn" id="backHomeBtn">🏠 ホームに もどる</button>
@@ -296,7 +345,7 @@
   <div class="modal">
     <div class="get-sparkle">✨🎉✨</div>
     <div class="get-bird" id="getBird"></div>
-    <div class="m-text">シマエナガを ゲット！</div>
+    <div class="m-text" id="getTitle">シマエナガを ゲット！</div>
     <div class="m-sub" id="getSub"></div>
     <button class="ok-btn" id="getClose" style="width:100%">やったー！</button>
   </div>
@@ -346,7 +395,9 @@ function defaultState() {
     history: [],
     scratchPending: false,
     scratchPrize: 0,
-    shimaenaga: 0
+    shimaenaga: 0,
+    shark: 0,
+    character: "shimaenaga"
   };
 }
 function loadState() {
@@ -362,6 +413,8 @@ function loadState() {
     d.scratchPending = !!s.scratchPending;
     if (typeof s.scratchPrize === "number") d.scratchPrize = s.scratchPrize;
     if (typeof s.shimaenaga === "number" && s.shimaenaga > 0) d.shimaenaga = Math.floor(s.shimaenaga);
+    if (typeof s.shark === "number" && s.shark > 0) d.shark = Math.floor(s.shark);
+    if (s.character === "shark" || s.character === "shimaenaga") d.character = s.character;
     return d;
   } catch (e) { return defaultState(); }
 }
@@ -491,12 +544,47 @@ function shimaSVG(i, size) {
     "</g></svg>";
 }
 let lastNewBird = -1;
+function charInfo() {
+  return state.character === "shark"
+    ? { key: "shark", name: "サメ", unit: "ひき", icon: "🦈", room: "サメの すいそう" }
+    : { key: "shimaenaga", name: "シマエナガ", unit: "わ", icon: "🐦", room: "シマエナガの おへや" };
+}
+function charCount() { return state[charInfo().key]; }
+function charSVG(i, size) {
+  return state.character === "shark" ? sharkSVG(i, size) : shimaSVG(i, size);
+}
+function sharkSVG(i, size) {
+  const flip = shimaSeed(i, 11) < 0.5;
+  const tilt = Math.round((shimaSeed(i, 12) - 0.5) * 12);
+  const pose = Math.floor(shimaSeed(i, 13) * 3); // 0:目ぱっちり 1:にっこり 2:口開け
+  const blues = ["#7fb8d9", "#6aa8cf", "#8fc3e2", "#5f9fc9"];
+  const blue = blues[Math.floor(shimaSeed(i, 14) * blues.length)];
+  const eye = pose === 1
+    ? '<path d="M42 30 Q46 26 50 30" fill="none" stroke="#173a52" stroke-width="2.4" stroke-linecap="round"/>'
+    : '<circle cx="46" cy="29" r="2.8" fill="#173a52"/><circle cx="47" cy="28" r="1" fill="#fff"/>';
+  const mouth = pose === 2
+    ? '<path d="M50 38 Q56 42 62 37 Q57 46 50 38 Z" fill="#e56b8c"/><path d="M53 39 L55 42 L57 39 L59 42 L61 38" fill="none" stroke="#fff" stroke-width="1.6"/>'
+    : '<path d="M50 38 Q56 42 62 37" fill="none" stroke="#173a52" stroke-width="2" stroke-linecap="round"/>';
+  return '<svg width="' + size + '" height="' + Math.round(size * 0.78) + '" viewBox="0 0 72 56" aria-hidden="true">' +
+    '<g transform="' + (flip ? "translate(72,0) scale(-1,1) " : "") + "rotate(" + tilt + ' 36 30)">' +
+    '<path d="M14 30 L2 16 L6 30 L2 44 Z" fill="' + blue + '"/>' +              /* 尾びれ */
+    '<path d="M30 14 L38 3 L44 15 Z" fill="' + blue + '"/>' +                    /* 背びれ */
+    '<ellipse cx="38" cy="30" rx="27" ry="17" fill="' + blue + '"/>' +           /* 体 */
+    '<ellipse cx="42" cy="37" rx="20" ry="10" fill="#ffffff"/>' +                /* 白いお腹 */
+    '<path d="M32 42 L24 52 L38 47 Z" fill="' + blue + '"/>' +                   /* 胸びれ */
+    eye + mouth +
+    '<ellipse cx="40" cy="36" rx="4.6" ry="3" fill="#ffb3c8" opacity="0.85"/>' + /* ほっぺ */
+    "</g></svg>";
+}
 function renderRoom() {
-  const count = state.shimaenaga;
-  document.getElementById("shimaCount").textContent = count + "わ";
+  const info = charInfo();
+  const count = charCount();
+  document.getElementById("roomTitle").textContent = info.icon + " " + info.room;
+  document.getElementById("shimaRoom").classList.toggle("shark-room", state.character === "shark");
+  document.getElementById("shimaCount").textContent = count + info.unit;
   const body = document.getElementById("shimaRoomBody");
   if (!count) {
-    body.innerHTML = '<div class="shima-empty">まだ シマエナガが いないよ。<br>おてつだいすると やってくるよ！</div>';
+    body.innerHTML = '<div class="shima-empty">まだ ' + info.name + 'が いないよ。<br>おてつだいすると やってくるよ！</div>';
     return;
   }
   const show = Math.min(count, SHIMA_SHOW_MAX);
@@ -507,21 +595,22 @@ function renderRoom() {
     for (let i = start; i < Math.min(start + perRow, show); i++) {
       const size = 40 + Math.round(shimaSeed(i, 5) * 12);
       const cls = "shima-bird" + (i === lastNewBird ? " new-bird" : "");
-      html += '<div class="' + cls + '">' + shimaSVG(i, size) + "</div>";
+      html += '<div class="' + cls + '">' + charSVG(i, size) + "</div>";
     }
     html += "</div>";
   }
   html += "</div>";
   if (count > show) {
-    html += '<div class="shima-more">ほかにも ' + (count - show) + "わ いるよ！</div>";
+    html += '<div class="shima-more">ほかにも ' + (count - show) + info.unit + " いるよ！</div>";
   }
   body.innerHTML = html;
 }
 document.getElementById("readShimaBtn").addEventListener("click", function () {
-  if (state.shimaenaga) {
-    speak("シマエナガのおへやには、" + state.shimaenaga + "わいるよ");
+  const info = charInfo();
+  if (charCount()) {
+    speak(info.room.replace(/ /g, "") + "には、" + charCount() + info.unit + "いるよ");
   } else {
-    speak("まだシマエナガがいないよ。おてつだいするとやってくるよ");
+    speak("まだ" + info.name + "がいないよ。おてつだいするとやってくるよ");
   }
 });
 document.getElementById("getClose").addEventListener("click", function () {
@@ -551,8 +640,9 @@ document.getElementById("confirmOk").addEventListener("click", function () {
 });
 function completeTask(task) {
   state.balance += task.amount;
-  state.shimaenaga += 1;
-  lastNewBird = state.shimaenaga - 1;
+  const info = charInfo();
+  state[info.key] += 1;
+  lastNewBird = state[info.key] - 1;
   state.history.unshift({ ts: Date.now(), label: (task.emoji || "⭐") + " " + task.name, amount: task.amount, kind: "task" });
   if (!state.scratchPending) {
     state.stamps += 1;
@@ -564,14 +654,15 @@ function completeTask(task) {
   }
   saveState();
   render();
-  document.getElementById("getBird").innerHTML = shimaSVG(lastNewBird, 130);
+  document.getElementById("getBird").innerHTML = charSVG(lastNewBird, 130);
+  document.getElementById("getTitle").textContent = info.name + "を ゲット！";
   document.getElementById("getSub").textContent =
-    "おへやに " + state.shimaenaga + "わ いるよ";
+    info.room + "に " + state[info.key] + info.unit + " いるよ";
   document.getElementById("getModal").classList.remove("hidden");
   if (state.scratchPending && state.stamps >= STAMP_GOAL) {
-    speak("やったね！" + task.amount + "円もらえたよ。シマエナガをゲット！おへやに" + state.shimaenaga + "わいるよ。スタンプが10個たまったから、スクラッチもできるよ！");
+    speak("やったね！" + task.amount + "円もらえたよ。" + info.name + "をゲット！" + info.room.replace(/ /g, "") + "に" + state[info.key] + info.unit + "いるよ。スタンプが10個たまったから、スクラッチもできるよ！");
   } else {
-    speak("やったね！" + task.amount + "円もらえたよ。シマエナガをゲット！おへやに" + state.shimaenaga + "わいるよ");
+    speak("やったね！" + task.amount + "円もらえたよ。" + info.name + "をゲット！" + info.room.replace(/ /g, "") + "に" + state[info.key] + info.unit + "いるよ");
   }
 }
 
@@ -665,7 +756,8 @@ document.getElementById("scratchClaim").addEventListener("click", function () {
 
 /* ---- 読み上げ ---- */
 document.getElementById("readBalanceBtn").addEventListener("click", function () {
-  speak("ざんだかは" + state.balance + "円。スタンプは" + state.stamps + "個。シマエナガは" + state.shimaenaga + "わいるよ");
+  const info = charInfo();
+  speak("ざんだかは" + state.balance + "円。スタンプは" + state.stamps + "個。" + info.name + "は" + charCount() + info.unit + "いるよ");
 });
 
 /* ---- 設定 ---- */
@@ -676,6 +768,7 @@ function showView(v) {
 }
 document.getElementById("toSettingsBtn").addEventListener("click", function () {
   renderEditList();
+  renderCharChoice();
   showView("settings");
 });
 document.getElementById("backHomeBtn").addEventListener("click", function () { showView("home"); });
@@ -738,6 +831,23 @@ document.getElementById("saveTasksBtn").addEventListener("click", function () {
   speak("せっていを ほぞんしたよ");
 });
 
+/* ---- キャラクター選択 ---- */
+function renderCharChoice() {
+  document.getElementById("charShimaBtn").classList.toggle("selected", state.character !== "shark");
+  document.getElementById("charSharkBtn").classList.toggle("selected", state.character === "shark");
+}
+function chooseCharacter(c) {
+  state.character = c;
+  lastNewBird = -1;
+  saveState();
+  renderCharChoice();
+  render();
+  const info = charInfo();
+  speak(info.name + "をゲットできるようにしたよ。" + info.room.replace(/ /g, "") + "には" + charCount() + info.unit + "いるよ");
+}
+document.getElementById("charShimaBtn").addEventListener("click", function () { chooseCharacter("shimaenaga"); });
+document.getElementById("charSharkBtn").addEventListener("click", function () { chooseCharacter("shark"); });
+
 /* ---- バックアップ ---- */
 document.getElementById("exportBtn").addEventListener("click", function () {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
@@ -762,8 +872,10 @@ document.getElementById("importFile").addEventListener("change", function (e) {
       if (typeof s.balance !== "number" || !Array.isArray(s.tasks)) throw new Error("bad format");
       localStorage.setItem(LS_KEY, JSON.stringify(s));
       state = loadState();
+      lastNewBird = -1;
       render();
       renderEditList();
+      renderCharChoice();
       alert("バックアップを よみこみました");
     } catch (err) {
       alert("よみこめませんでした。ファイルを確認してください");
@@ -774,17 +886,23 @@ document.getElementById("importFile").addEventListener("change", function (e) {
 });
 
 /* ---- リセット（2段階） ---- */
-document.getElementById("resetBtn").addEventListener("click", function () {
-  if (!confirm("ざんだか・スタンプ・きろく・シマエナガを ぜんぶ リセットしますか？")) return;
+function doReset() {
+  if (!confirm("ざんだか・スタンプ・きろく・シマエナガとサメを ぜんぶ リセットしますか？")) return;
   if (!confirm("ほんとうに リセットしますか？ もとに もどせません。")) return;
   const tasks = state.tasks;
+  const character = state.character;
   state = defaultState();
   state.tasks = tasks;
+  state.character = character;
   lastNewBird = -1;
   saveState();
   render();
+  renderCharChoice();
   showView("home");
-});
+  speak("リセットしたよ");
+}
+document.getElementById("resetBtn").addEventListener("click", doReset);
+document.getElementById("resetBtnHome").addEventListener("click", doReset);
 
 render();
 </script>
